@@ -1,0 +1,55 @@
+Table dw.dim_tempo {
+  sk_tempo int [pk, note: 'Chave substituta YYYYMMDD']
+  data_completa date [not null, unique]
+  ano int [not null]
+  trimestre int [not null]
+  mes int [not null]
+  nome_mes varchar(20) [not null]
+  dia int [not null]
+  dia_semana varchar(20) [not null]
+}
+
+Table dw.dim_produto {
+  sk_produto serial [pk]
+  id_produto_origem int [not null, unique]
+  numero_produto varchar(50)
+  nome_produto varchar(150) [not null]
+  cor varchar(30)
+  subcategoria varchar(100) [not null]
+  categoria varchar(100) [not null]
+}
+
+Table dw.dim_cliente {
+  sk_cliente serial [pk]
+  id_cliente_origem int [not null, unique]
+  nome_completo varchar(150) [not null]
+  tipo_cliente varchar(50) [not null]
+}
+
+Table dw.dim_territorio {
+  sk_territorio serial [pk]
+  id_territorio_origem int [not null, unique]
+  nome_territorio varchar(100) [not null]
+  codigo_pais varchar(10) [not null]
+  grupo_continental varchar(50) [not null]
+}
+
+Table dw.fato_vendas {
+  sk_venda serial [pk]
+  sk_tempo int [not null, ref: > dw.dim_tempo.sk_tempo]
+  sk_produto int [not null, ref: > dw.dim_produto.sk_produto]
+  sk_cliente int [not null, ref: > dw.dim_cliente.sk_cliente]
+  sk_territorio int [not null, ref: > dw.dim_territorio.sk_territorio]
+  id_pedido_origem int [not null]
+  id_item_pedido_origem int [not null]
+  canal_venda varchar(20) [not null]
+  status_pedido int [not null]
+  quantidade_vendida int [not null]
+  preco_unitario numeric(12,2) [not null]
+  valor_desconto numeric(12,2) [not null]
+  valor_total_liquido numeric(12,2) [not null]
+
+  indexes {
+    (id_pedido_origem, id_item_pedido_origem) [unique]
+  }
+}
